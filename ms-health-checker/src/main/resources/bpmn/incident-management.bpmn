@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0ptdjai" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.49.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <bpmn:process id="incident-management-process" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1" name="Incident Detected">
+      <bpmn:outgoing>Flow_0ze6bzg</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0ze6bzg" sourceRef="StartEvent_1" targetRef="Activity_1ls7i0e" />
+    <bpmn:serviceTask id="Activity_1ls7i0e" name="Fetch Service Metrics">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="fetch-service-metrics" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0ze6bzg</bpmn:incoming>
+      <bpmn:outgoing>Flow_1vutgcc</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1vutgcc" sourceRef="Activity_1ls7i0e" targetRef="Activity_1l3yejr" />
+    <bpmn:serviceTask id="Activity_1l3yejr" name="Analyze Incident Severity">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="analyze-incident-severity" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1vutgcc</bpmn:incoming>
+      <bpmn:outgoing>Flow_013efbp</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_1t9id6v" name="Is Severity High?">
+      <bpmn:incoming>Flow_013efbp</bpmn:incoming>
+      <bpmn:outgoing>Flow_0gkkyjm</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1mh2gol</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_013efbp" sourceRef="Activity_1l3yejr" targetRef="Gateway_1t9id6v" />
+    <bpmn:endEvent id="Event_1i4rc2z" name="Incident Escalated">
+      <bpmn:incoming>Flow_0gkkyjm</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0gkkyjm" name="High Severity" sourceRef="Gateway_1t9id6v" targetRef="Event_1i4rc2z">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=severity = "HIGH"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="Event_1t0bsyl" name="Auto-Healing Executed">
+      <bpmn:incoming>Flow_1mh2gol</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1mh2gol" name="Low Severity" sourceRef="Gateway_1t9id6v" targetRef="Event_1t0bsyl">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=severity = "LOW"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="incident-management-process">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="182" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="158" y="155" width="86" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0799q0j_di" bpmnElement="Activity_1ls7i0e">
+        <dc:Bounds x="270" y="90" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1dow9yl_di" bpmnElement="Activity_1l3yejr">
+        <dc:Bounds x="430" y="90" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1t9id6v_di" bpmnElement="Gateway_1t9id6v" isMarkerVisible="true">
+        <dc:Bounds x="595" y="105" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="578" y="81" width="84" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1t0bsyl_di" bpmnElement="Event_1t0bsyl">
+        <dc:Bounds x="752" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="739" y="155" width="64" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1i4rc2z_di" bpmnElement="Event_1i4rc2z">
+        <dc:Bounds x="752" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="726" y="245" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0ze6bzg_di" bpmnElement="Flow_0ze6bzg">
+        <di:waypoint x="218" y="130" />
+        <di:waypoint x="270" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1vutgcc_di" bpmnElement="Flow_1vutgcc">
+        <di:waypoint x="370" y="130" />
+        <di:waypoint x="430" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_013efbp_di" bpmnElement="Flow_013efbp">
+        <di:waypoint x="530" y="130" />
+        <di:waypoint x="595" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gkkyjm_di" bpmnElement="Flow_0gkkyjm">
+        <di:waypoint x="620" y="155" />
+        <di:waypoint x="620" y="220" />
+        <di:waypoint x="752" y="220" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="603" y="184.5" width="66" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1mh2gol_di" bpmnElement="Flow_1mh2gol">
+        <di:waypoint x="645" y="130" />
+        <di:waypoint x="752" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="667" y="112" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

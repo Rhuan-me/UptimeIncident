@@ -1,0 +1,80 @@
+networks:
+  camunda-net:
+    driver: bridge
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.20
+    container_name: elasticsearchhealthchecker
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    networks:
+      - camunda-net
+
+  zeebe:
+    image: camunda/zeebe:8.5.0
+    container_name: zeebe-brokerhealthchecker
+    ports:
+      - "26500:26500"
+      - "9600:9600"
+    environment:
+      - ZEEBE_LOG_LEVEL=INFO
+      - ZEEBE_BROKER_EXPORTERS_ELASTICSEARCH_CLASSNAME=io.camunda.zeebe.exporter.ElasticsearchExporter
+      - ZEEBE_BROKER_EXPORTERS_ELASTICSEARCH_ARGS_URL=http://elasticsearch:9200
+      - ZEEBE_BROKER_EXPORTERS_ELASTICSEARCH_ARGS_BULK_SIZE=1
+      - ZEEBE_BROKER_NETWORK_HOST=0.0.0.0
+      - ZEEBE_BROKER_NETWORK_ADVERTISEDHOST=zeebe
+    depends_on:
+      - elasticsearch
+    networks:
+      - camunda-net
+
+  operate:
+    image: camunda/operate:8.5.0
+    container_name: camunda-operatehealthchecker
+    ports:
+      - "8081:8080"
+    environment:
+      - CAMUNDA_OPERATE_ZEEBE_GATEWAYADDRESS=zeebe:26500
+      - CAMUNDA_OPERATE_ELASTICSEARCH_URL=http://elasticsearch:9200
+      - CAMUNDA_OPERATE_ZEEBEELASTICSEARCH_URL=http://elasticsearch:9200
+    depends_on:
+      - zeebe
+      - elasticsearch
+    networks:
+      - camunda-net
+
+  # --- SEUS MICROSSERVIÇOS ---
+
+  ms-health-checker:
+    build:
+      context: ./ms-health-checker
+      dockerfile: Dockerfile
+    container_name: ms-health-checker
+    ports:
+      - "8080:8080"
+    environment:
+      - ZEEBE_CLIENT_BROKER_GATEWAY_ADDRESS=zeebe:26500
+      - ZEEBE_CLIENT_BROKER_GATEWAYADDRESS=zeebe:26500
+      - ZEEBE_CLIENT_SECURITY_PLAINTEXT=true
+    depends_on:
+      - zeebe
+    networks:
+      - camunda-net
+
+  ms-incident-analyzer:
+    build:
+      context: ./ms-incident-analyzer
+      dockerfile: Dockerfile
+    container_name: ms-incident-analyzer
+    environment:
+      - ZEEBE_HOSTNAME=zeebe
+      - ZEEBE_PORT=26500
+    depends_on:
+      - zeebe
+    networks:
+      - camunda-net

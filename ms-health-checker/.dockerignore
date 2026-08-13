@@ -1,0 +1,9 @@
+target/
+*.class
+*.jar
+.git
+.gitignore
+.idea
+.vscode
+*.log
+.env*

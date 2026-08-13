@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ms-health-checker
+
+zeebe:
+  client:
+    broker:
+      gateway-address: zeebe:26500
+    security:
+      plaintext: true
